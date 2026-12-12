@@ -1,0 +1,11 @@
+---
+- name: Validate Nginx before restart
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  listen: Restart Nginx
+
+- name: Restart the Nginx service
+  ansible.builtin.systemd_service:
+    name: nginx
+    state: restarted
+  listen: Restart Nginx

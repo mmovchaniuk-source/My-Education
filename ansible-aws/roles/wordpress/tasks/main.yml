@@ -1,0 +1,31 @@
+---
+- name: Check that MySQL is reachable from the web host
+  ansible.builtin.wait_for:
+    host: "{{ hostvars[groups['db'][0]].db_private_ip }}"
+    port: 3306
+    timeout: 30
+
+- name: Create the WordPress project directory
+  ansible.builtin.file:
+    path: /opt/dz4-wordpress
+    state: directory
+    mode: "0755"
+
+- name: Write WordPress environment
+  ansible.builtin.template:
+    src: .env.j2
+    dest: /opt/dz4-wordpress/.env
+    mode: "0600"
+  no_log: true
+  diff: false
+
+- name: Write the WordPress Compose file
+  ansible.builtin.copy:
+    src: wordpress.compose.yml
+    dest: /opt/dz4-wordpress/compose.yml
+    mode: "0644"
+
+- name: Start WordPress
+  community.docker.docker_compose_v2:
+    project_src: /opt/dz4-wordpress
+    state: present

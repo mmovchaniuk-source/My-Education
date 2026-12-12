@@ -1,0 +1,33 @@
+---
+- name: Install Docker on both EC2 instances
+  hosts: web:db
+  become: true
+  roles:
+    - role: docker
+      tags: [docker]
+
+- name: Deploy MySQL
+  hosts: db
+  become: true
+  any_errors_fatal: true
+  vars_files:
+    - secrets.yml
+  tasks:
+    - name: Apply the database tasks from the WordPress role
+      ansible.builtin.import_role:
+        name: wordpress
+        tasks_from: database
+      tags: [wordpress]
+
+- name: Deploy the web stack
+  hosts: web
+  become: true
+  vars_files:
+    - secrets.yml
+  roles:
+    - role: wordpress
+      tags: [wordpress]
+    - role: nginx
+      tags: [nginx]
+    - role: monitoring
+      tags: [monitoring]

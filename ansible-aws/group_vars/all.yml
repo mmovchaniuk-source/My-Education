@@ -1,0 +1,5 @@
+---
+site_domain: "wp.aelil.pp.ua"
+wordpress_port: 8080
+db_name: wordpress
+db_user: wordpress

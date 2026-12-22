@@ -1,0 +1,9 @@
+---
+site_domain: "_"
+wordpress_port: 8080
+
+db_name: wordpress
+db_user: wordpress
+
+app_directory: /opt/dz5-wordpress
+monitoring_directory: /opt/dz5-monitoring

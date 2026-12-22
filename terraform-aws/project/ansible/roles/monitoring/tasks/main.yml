@@ -1,0 +1,20 @@
+---
+- name: Create the monitoring project directory
+  ansible.builtin.file:
+    path: "{{ monitoring_directory }}"
+    state: directory
+    mode: "0755"
+
+- name: Copy the Compose file and HTTP monitor
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ monitoring_directory }}/{{ item }}"
+    mode: "0644"
+  loop:
+    - compose.yml
+    - monitor.sh
+
+- name: Start the monitoring container
+  community.docker.docker_compose_v2:
+    project_src: "{{ monitoring_directory }}"
+    state: present

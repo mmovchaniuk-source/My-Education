@@ -1,0 +1,34 @@
+---
+- name: Validate the Nginx server name
+  ansible.builtin.assert:
+    that: site_domain is match('^(?:_|[a-zA-Z0-9](?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?)$')
+    fail_msg: Set site_domain to a hostname or leave it as _ for access by IP.
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    update_cache: true
+    cache_valid_time: 86400
+
+- name: Check whether the TLS certificate exists
+  ansible.builtin.stat:
+    path: "/etc/letsencrypt/live/{{ site_domain }}/fullchain.pem"
+    follow: true
+  register: nginx_tls_certificate
+
+- name: Configure the WordPress reverse proxy
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/sites-available/default
+    mode: "0644"
+  notify: Restart Nginx
+
+- name: Enable and start Nginx
+  ansible.builtin.systemd_service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Apply Nginx configuration before installing monitoring
+  ansible.builtin.meta: flush_handlers

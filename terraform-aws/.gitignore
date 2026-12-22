@@ -1,0 +1,31 @@
+# Terraform working directories
+.terraform/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+
+# Terraform plan files
+*.tfplan
+tfplan
+
+# Terraform variables containing sensitive data
+*.tfvars
+*.tfvars.json
+
+# SSH keys
+keys/
+*.pem
+*.key
+
+# Ansible secrets
+secrets.yml
+.vault_pass
+
+# Environment variables
+.env
+
+# Crash logs
+crash.log
+crash.*.log
